@@ -9,12 +9,27 @@ type Job = {
   category: string;
 };
 
+// ✅ Slug → Sheety category mapping
+const categoryMap: Record<string, string> = {
+  "customer-service": "Customer Service",
+  "sales": "Sales",
+  "virtual-assistant": "Virtual Assistant",
+  "hr": "HR",
+  "operations": "Operations",
+  "it": "I.T.", // 👈 must match sheet exactly
+};
+
 export default function CategoryJobsPage() {
-  const { category } = useParams(); // 👈 App Router way
+  const { category } = useParams(); // e.g. "customer-service"
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const categoryName = categoryMap[String(category)];
 
   useEffect(() => {
+    if (!categoryName) return;
+
     async function fetchJobs() {
       try {
         const res = await fetch(
@@ -22,45 +37,53 @@ export default function CategoryJobsPage() {
         );
         const data = await res.json();
 
+        // ✅ Sheety puts rows under "sheet1"
         const allJobs: Job[] = data.sheet1;
 
-        // Normalize slug for matching
+        // ✅ Filter using the sheet’s exact category values
         const filtered = allJobs.filter(
-          (job) =>
-            job.category?.toLowerCase().replace(/\s+/g, "-") ===
-            String(category).toLowerCase()
+          (job) => job.category === categoryName
         );
 
         setJobs(filtered);
-      } catch (err) {
+      } catch (err: any) {
         console.error("Error fetching jobs:", err);
+        setError("Failed to load jobs.");
       } finally {
         setLoading(false);
       }
     }
 
     fetchJobs();
-  }, [category]);
+  }, [categoryName]);
+
+  if (!categoryName) {
+    return <p className="text-red-500">Invalid category</p>;
+  }
 
   if (loading) return <p>Loading jobs...</p>;
+  if (error) return <p className="text-red-500">{error}</p>;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 p-4">
       <h1 className="text-2xl font-bold text-emerald-700">
-        {String(category).replace("-", " ")} Jobs
+        {categoryName} Jobs
       </h1>
 
       {jobs.length === 0 ? (
-        <p className="text-gray-500">No jobs found in this category.</p>
+        <p className="text-gray-500">No jobs available in this category yet.</p>
       ) : (
         <ul className="space-y-4">
           {jobs.map((job, idx) => (
-            <li key={idx} className="p-4 bg-white shadow rounded-lg border">
+            <li
+              key={idx}
+              className="p-4 border rounded-lg shadow hover:shadow-md transition"
+            >
               <a
                 href={job.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-lg font-semibold text-emerald-700 hover:underline"
+                className="text-emerald-700 font-semibold hover:underline"
               >
                 {job.title}
               </a>
