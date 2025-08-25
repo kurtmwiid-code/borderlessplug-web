@@ -1,17 +1,7 @@
 "use client";
 
-import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-
-// ✅ Slug → Sheet Category mapping
-const categoryMap: Record<string, string> = {
-  "customer-service": "Customer Service",
-  "sales": "Sales",
-  "virtual-assistant": "Virtual Assistant",
-  "hr": "HR",
-  "operations": "Operations",
-  "it": "I.T", // 👈 must match exactly how it appears in Sheety
-};
+import { useParams } from "next/navigation";
 
 type Job = {
   title: string;
@@ -20,93 +10,63 @@ type Job = {
 };
 
 export default function CategoryJobsPage() {
-  const router = useRouter();
-  const { slug } = router.query;
-
+  const { category } = useParams(); // 👈 App Router way
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const categoryName = slug ? categoryMap[String(slug)] : null;
 
   useEffect(() => {
-    if (!categoryName) return;
-
     async function fetchJobs() {
       try {
-        setLoading(true);
-        setError(null);
-
-        // ✅ Fetch directly from Sheety API
         const res = await fetch(
           "https://api.sheety.co/6ed518bf953502dad67bbabac4d211b6/remoteJobs/sheet1"
         );
-
-        if (!res.ok) throw new Error(`HTTP error: ${res.status}`);
-
         const data = await res.json();
 
-        // ✅ Sheety wraps rows in `sheet1`
-        const allJobs: Job[] = data.sheet1.map((row: any) => ({
-          title: row.title,
-          link: row.link,
-          category: row.category,
-        }));
+        const allJobs: Job[] = data.sheet1;
 
-        // ✅ Filter jobs by category name
+        // Normalize slug for matching
         const filtered = allJobs.filter(
-          (job) => job.category === categoryName
+          (job) =>
+            job.category?.toLowerCase().replace(/\s+/g, "-") ===
+            String(category).toLowerCase()
         );
 
         setJobs(filtered);
-      } catch (err: any) {
+      } catch (err) {
         console.error("Error fetching jobs:", err);
-        setError("Failed to load jobs.");
       } finally {
         setLoading(false);
       }
     }
 
     fetchJobs();
-  }, [categoryName]);
+  }, [category]);
 
-  if (!slug || !categoryName) {
-    return <p className="text-red-500">Invalid category</p>;
-  }
+  if (loading) return <p>Loading jobs...</p>;
 
   return (
-    <div className="space-y-6 p-4">
-      <h1 className="text-3xl font-bold text-emerald-700">
-        {categoryName} Jobs
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold text-emerald-700">
+        {String(category).replace("-", " ")} Jobs
       </h1>
 
-      {loading && <p>Loading jobs...</p>}
-      {error && <p className="text-red-500">{error}</p>}
-
-      {!loading && !error && (
-        <>
-          {jobs.length === 0 ? (
-            <p>No jobs available in this category yet.</p>
-          ) : (
-            <ul className="space-y-4">
-              {jobs.map((job, idx) => (
-                <li
-                  key={idx}
-                  className="p-4 border rounded-lg shadow hover:shadow-md transition"
-                >
-                  <a
-                    href={job.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-emerald-700 font-semibold hover:underline"
-                  >
-                    {job.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
+      {jobs.length === 0 ? (
+        <p className="text-gray-500">No jobs found in this category.</p>
+      ) : (
+        <ul className="space-y-4">
+          {jobs.map((job, idx) => (
+            <li key={idx} className="p-4 bg-white shadow rounded-lg border">
+              <a
+                href={job.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-lg font-semibold text-emerald-700 hover:underline"
+              >
+                {job.title}
+              </a>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
