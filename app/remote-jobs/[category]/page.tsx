@@ -34,7 +34,7 @@ export default function CategoryJobsPage() {
     async function fetchJobs() {
       try {
         const res = await fetch(
-          "https://api.sheety.co/6ed518bf953502dad67bbabac4d211b6/remoteJobs/sheet1"
+          "https://script.google.com/macros/s/AKfycbwWazFDHhCExguQBjJuBk9c4kDYp3nkZ-8GMKevpixlbmRa5_WXKhIC6YZB3CepWPLXhQ/exec"
         );
         const data = await res.json();
 
