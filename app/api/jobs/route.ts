@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 export async function GET() {
   try {
     const response = await fetch(
-      "https://script.google.com/macros/s/AKfycbzYIJLsmA5rf1Fwdcv71_HTUSB9bjANuqYryXxkY2tEsi8vLcoJHeUSlbl8HeAJH-cLMQ/exec",
+      "https://script.google.com/macros/s/AKfycbx6Wy-M1pRQT_6TQQE2OCaNwHTelCemnkidXoRiBxyiPvY1UU-edC-m3Svq2Z0bBrCBaA/exec",
       { cache: "no-store" } // prevent caching issues
     );
 
