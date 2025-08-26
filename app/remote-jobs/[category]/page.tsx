@@ -10,7 +10,7 @@ type Job = {
   category: string;
 };
 
-// ✅ Slug → Exact Sheety category mapping
+// ✅ Slug → Sheet category mapping
 const categoryMap: Record<string, string> = {
   "customer-service": "Customer Service",
   sales: "Sales",
@@ -34,28 +34,19 @@ export default function CategoryJobsPage() {
     async function fetchJobs() {
       try {
         const res = await fetch(
-          "https://script.google.com/macros/s/AKfycbwWazFDHhCExguQBjJuBk9c4kDYp3nkZ-8GMKevpixlbmRa5_WXKhIC6YZB3CepWPLXhQ/exec"
+          "https://script.google.com/macros/s/AKfycbzYIJLsmA5rf1Fwdcv71_HTUSB9bjANuqYryXxkY2tEsi8vLcoJHeUSlbl8HeAJH-cLMQ/exec"
         );
         const data = await res.json();
 
-        // ✅ log full response
-        console.log("Full Sheety response:", data);
+        // ✅ Expecting { jobs: [...] }
+        const allJobs: Job[] = data.jobs || [];
 
-        const key = Object.keys(data)[0];
-        const allJobs: Job[] = data[key];
-
-        // ✅ log all jobs
-        console.log("All jobs:", allJobs);
-
-        // ✅ log what we’re filtering by
-        console.log("Filtering by category:", categoryName);
-
+        // ✅ Normalize comparison (case + spaces)
         const filtered = allJobs.filter(
-          (job) => job.category?.trim() === categoryName
+          (job) =>
+            job.category?.toLowerCase().trim() ===
+            categoryName.toLowerCase().trim()
         );
-
-        // ✅ log filtered result
-        console.log("Filtered jobs:", filtered);
 
         setJobs(filtered);
       } catch (err) {

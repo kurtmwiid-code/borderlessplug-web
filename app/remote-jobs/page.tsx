@@ -8,7 +8,7 @@ const categories = [
   { name: "Virtual Assistant", slug: "virtual-assistant" },
   { name: "HR", slug: "hr" },
   { name: "Operations", slug: "operations" },
-  { name: "I.T.", slug: "it" }, // 👈 exactly as in your sheet
+  { name: "I.T.", slug: "it" }, // 👈 must match Google Sheet exactly
 ];
 
 export default function RemoteJobsPage() {
