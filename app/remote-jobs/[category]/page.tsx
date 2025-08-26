@@ -10,7 +10,7 @@ type Job = {
   category: string;
 };
 
-// ✅ Slug → Sheet category mapping
+// ✅ Slug → Exact Sheet category mapping
 const categoryMap: Record<string, string> = {
   "customer-service": "Customer Service",
   sales: "Sales",
@@ -33,20 +33,26 @@ export default function CategoryJobsPage() {
 
     async function fetchJobs() {
       try {
-        const res = await fetch(
-          "https://script.google.com/macros/s/AKfycbzYIJLsmA5rf1Fwdcv71_HTUSB9bjANuqYryXxkY2tEsi8vLcoJHeUSlbl8HeAJH-cLMQ/exec"
-        );
+        const res = await fetch("/api/jobs", { cache: "no-store" });
         const data = await res.json();
 
-        // ✅ Expecting { jobs: [...] }
-        const allJobs: Job[] = data.jobs || [];
+        // ✅ log full response for debugging
+        console.log("Full API response:", data);
 
-        // ✅ Normalize comparison (case + spaces)
+        const key = Object.keys(data)[0];
+        const allJobs: Job[] = data[key] || [];
+
+        // ✅ log all jobs
+        console.log("All jobs:", allJobs);
+
+        // ✅ normalize + filter
         const filtered = allJobs.filter(
           (job) =>
-            job.category?.toLowerCase().trim() ===
-            categoryName.toLowerCase().trim()
+            job.category?.trim().toLowerCase() ===
+            categoryName.trim().toLowerCase()
         );
+
+        console.log("Filtered jobs:", filtered);
 
         setJobs(filtered);
       } catch (err) {
