@@ -21,7 +21,7 @@ const categoryMap: Record<string, string> = {
 };
 
 export default function CategoryJobsPage() {
-  const { category } = useParams(); // e.g. "customer-service"
+  const { category } = useParams();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -38,14 +38,24 @@ export default function CategoryJobsPage() {
         );
         const data = await res.json();
 
-        // ✅ auto-detect the sheet key instead of hardcoding
+        // ✅ log full response
+        console.log("Full Sheety response:", data);
+
         const key = Object.keys(data)[0];
         const allJobs: Job[] = data[key];
 
-        // ✅ filter by exact category match
+        // ✅ log all jobs
+        console.log("All jobs:", allJobs);
+
+        // ✅ log what we’re filtering by
+        console.log("Filtering by category:", categoryName);
+
         const filtered = allJobs.filter(
-          (job) => job.category === categoryName
+          (job) => job.category?.trim() === categoryName
         );
+
+        // ✅ log filtered result
+        console.log("Filtered jobs:", filtered);
 
         setJobs(filtered);
       } catch (err) {
@@ -68,7 +78,6 @@ export default function CategoryJobsPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-8 p-6">
-      {/* ✅ Breadcrumb Navigation */}
       <nav className="text-sm text-gray-600 mb-4">
         <Link href="/" className="hover:underline text-emerald-700">
           Home
@@ -99,7 +108,7 @@ export default function CategoryJobsPage() {
                 <h3 className="font-semibold text-lg text-emerald-700">
                   {job.title}
                 </h3>
-                <p className="text-sm text-gray-500">{categoryName}</p>
+                <p className="text-sm text-gray-500">{job.category}</p>
               </div>
               <a
                 href={job.link}
