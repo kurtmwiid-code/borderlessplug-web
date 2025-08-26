@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import Link from "next/link";
 
 type Job = {
   title: string;
@@ -9,14 +10,14 @@ type Job = {
   category: string;
 };
 
-// ✅ Slug → Sheety category mapping
+// ✅ Slug → Exact Sheety category mapping
 const categoryMap: Record<string, string> = {
   "customer-service": "Customer Service",
-  "sales": "Sales",
+  sales: "Sales",
   "virtual-assistant": "Virtual Assistant",
-  "hr": "HR",
-  "operations": "Operations",
-  "it": "I.T.", // 👈 must match sheet exactly
+  hr: "HR",
+  operations: "Operations",
+  it: "I.T.", // 👈 must match sheet exactly
 };
 
 export default function CategoryJobsPage() {
@@ -37,16 +38,17 @@ export default function CategoryJobsPage() {
         );
         const data = await res.json();
 
-        // ✅ Sheety puts rows under "sheet1"
-        const allJobs: Job[] = data.sheet1;
+        // ✅ auto-detect the sheet key instead of hardcoding
+        const key = Object.keys(data)[0];
+        const allJobs: Job[] = data[key];
 
-        // ✅ Filter using the sheet’s exact category values
+        // ✅ filter by exact category match
         const filtered = allJobs.filter(
           (job) => job.category === categoryName
         );
 
         setJobs(filtered);
-      } catch (err: any) {
+      } catch (err) {
         console.error("Error fetching jobs:", err);
         setError("Failed to load jobs.");
       } finally {
@@ -65,27 +67,47 @@ export default function CategoryJobsPage() {
   if (error) return <p className="text-red-500">{error}</p>;
 
   return (
-    <div className="space-y-6 p-4">
-      <h1 className="text-2xl font-bold text-emerald-700">
+    <div className="max-w-3xl mx-auto space-y-8 p-6">
+      {/* ✅ Breadcrumb Navigation */}
+      <nav className="text-sm text-gray-600 mb-4">
+        <Link href="/" className="hover:underline text-emerald-700">
+          Home
+        </Link>{" "}
+        /{" "}
+        <Link href="/remote-jobs" className="hover:underline text-emerald-700">
+          Remote Jobs
+        </Link>{" "}
+        / <span className="font-semibold">{categoryName}</span>
+      </nav>
+
+      <h1 className="text-3xl font-bold text-emerald-700">
         {categoryName} Jobs
       </h1>
 
       {jobs.length === 0 ? (
-        <p className="text-gray-500">No jobs available in this category yet.</p>
+        <p className="text-gray-500">
+          No jobs available in this category yet.
+        </p>
       ) : (
         <ul className="space-y-4">
           {jobs.map((job, idx) => (
             <li
               key={idx}
-              className="p-4 border rounded-lg shadow hover:shadow-md transition"
+              className="flex justify-between items-center p-4 border rounded-xl shadow-sm hover:shadow-md transition bg-white"
             >
+              <div>
+                <h3 className="font-semibold text-lg text-emerald-700">
+                  {job.title}
+                </h3>
+                <p className="text-sm text-gray-500">{categoryName}</p>
+              </div>
               <a
                 href={job.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-emerald-700 font-semibold hover:underline"
+                className="text-emerald-600 font-medium hover:underline"
               >
-                {job.title}
+                Apply Now →
               </a>
             </li>
           ))}
